@@ -12,15 +12,7 @@ func main() {
 
 	database := db.InitDB(cfg.DBConnString())
 
-	_, err := database.Exec(`
-		CREATE TABLE IF NOT EXISTS schema_migrations (
-			version TEXT PRIMARY KEY,
-			applied_at TIMESTAMP NOT NULL DEFAULT NOW()
-		)
-	`)
-	if err != nil {
-		log.Fatal(err)
-	}
+	defer database.Close()
 
 	if err := migration.Run(database, "migrations"); err != nil {
 		log.Fatal(err)
