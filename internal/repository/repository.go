@@ -2,19 +2,18 @@ package repository
 
 import (
 	"context"
-
+	"errors"
 	"processing-bank-transfers/internal/model"
 )
 
-// AccountRepository declares account persistence contract.
-type AccountRepository interface {
-	Create(ctx context.Context, account model.BankAccount) (string, error)
-	GetByID(ctx context.Context, accountID string) (model.BankAccount, error)
-	UpdateBalance(ctx context.Context, accountID string, newBalance float64) error
-}
+var (
+	ErrAccountNotFound   = errors.New("account not found")
+	ErrInsufficientFunds = errors.New("insufficient funds")
+)
 
-// TransactionRepository declares transaction persistence contract.
-type TransactionRepository interface {
-	Create(ctx context.Context, tx model.Transaction) (string, error)
+type Store interface {
+	CreateAccount(ctx context.Context, holder, currency string) (string, error)
+	GetBalance(ctx context.Context, accountID string) (float64, error)
+	ApplyTransfer(ctx context.Context, from, to string, amount float64) (string, error)
 	ListByAccountID(ctx context.Context, accountID string) ([]model.Transaction, error)
 }

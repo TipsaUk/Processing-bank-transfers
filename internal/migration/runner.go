@@ -6,6 +6,15 @@ import (
 )
 
 func Run(db *sql.DB, dir string) error {
+	_, err := db.Exec(`
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			version TEXT PRIMARY KEY,
+			applied_at TIMESTAMP NOT NULL DEFAULT NOW()
+		)
+	`)
+	if err != nil {
+		return err
+	}
 	migrations, err := LoadMigrations(dir)
 	if err != nil {
 		return err
