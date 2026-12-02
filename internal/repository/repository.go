@@ -11,7 +11,6 @@ var (
 	ErrInsufficientFunds = errors.New("insufficient funds")
 )
 
-// Store persists accounts and applies each transfer as a single atomic operation.
 type Store interface {
 	CreateAccount(ctx context.Context, holder, currency string) (string, error)
 	GetBalance(ctx context.Context, accountID string) (float64, error)

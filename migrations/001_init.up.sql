@@ -12,12 +12,8 @@ CREATE TABLE transactions (
                               to_account UUID NOT NULL,
                               amount NUMERIC(18,2) NOT NULL CHECK (amount > 0),
                               status VARCHAR(20) NOT NULL,
-                              created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-                              processed_at TIMESTAMP
+                              created_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
-
-CREATE INDEX idx_accounts_currency ON accounts(currency);
 
 CREATE INDEX idx_transactions_from_account ON transactions(from_account);
 CREATE INDEX idx_transactions_to_account ON transactions(to_account);
-CREATE INDEX idx_transactions_status ON transactions(status);

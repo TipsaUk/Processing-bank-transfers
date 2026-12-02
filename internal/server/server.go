@@ -5,7 +5,10 @@ import (
 	"errors"
 	"io"
 	"log"
+	"log/slog"
 	"net/http"
+	"os"
+	"strings"
 
 	"processing-bank-transfers/internal/model"
 	"processing-bank-transfers/internal/repository"
@@ -13,12 +16,18 @@ import (
 )
 
 type Server struct {
-	bank service.BankingService
-	port string
+	bank   service.BankingService
+	port   string
+	logger *slog.Logger
 }
 
 func New(bank service.BankingService, port string) *Server {
-	return &Server{bank: bank, port: port}
+	level := slog.LevelInfo
+	if strings.EqualFold(os.Getenv("LOG_LEVEL"), "debug") {
+		level = slog.LevelDebug
+	}
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
+	return &Server{bank: bank, port: port, logger: logger}
 }
 
 func (s *Server) Start() {
@@ -36,7 +45,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /accounts/{id}/balance", s.balance)
 	mux.HandleFunc("POST /transactions", s.transfer)
 	mux.HandleFunc("GET /transactions/{accountId}", s.history)
-	return mux
+	return s.logRequests(mux)
 }
 
 func (s *Server) createAccount(w http.ResponseWriter, r *http.Request) {

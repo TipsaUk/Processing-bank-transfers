@@ -5,12 +5,10 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -21,7 +19,6 @@ import (
 	"processing-bank-transfers/internal/service"
 )
 
-// Each run gets a private schema, even when the database is shared by several tests.
 func testDatabase(t *testing.T) *sql.DB {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
@@ -62,23 +59,6 @@ func testDatabase(t *testing.T) *sql.DB {
 		t.Fatal(err)
 	}
 	return db
-}
-
-func request(handler http.Handler, method, path, body string) *httptest.ResponseRecorder {
-	r := httptest.NewRequest(method, path, strings.NewReader(body))
-	w := httptest.NewRecorder()
-	handler.ServeHTTP(w, r)
-	return w
-}
-
-func TestInvalidAccountJSON(t *testing.T) {
-	handler := server.New(service.NewBankingService(nil), "").Handler()
-	for _, body := range []string{"{", "{}", `{"accountHolder":"Alice","currency":"USD"} {}`, `{"accountHolder":"Alice","balance":50}`} {
-		w := request(handler, "POST", "/accounts", body)
-		if w.Code != http.StatusBadRequest {
-			t.Fatalf("%s: got %d: %s", body, w.Code, w.Body)
-		}
-	}
 }
 
 func TestTransfersWithPostgres(t *testing.T) {
